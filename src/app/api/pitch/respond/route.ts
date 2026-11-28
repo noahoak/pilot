@@ -40,7 +40,12 @@ export async function POST(request: Request) {
 
   const repliesSoFar = history.filter((m) => m.speaker !== "founder").length;
   const nextPersona = PERSONAS[repliesSoFar % PERSONAS.length];
-  const replyText = await respondAsPersona(nextPersona, pitch.business_description, withFounderReply);
+  let replyText: string;
+  try {
+    replyText = await respondAsPersona(nextPersona, pitch.business_description, withFounderReply);
+  } catch {
+    return NextResponse.json({ error: "The investor panel couldn't respond — try again." }, { status: 502 });
+  }
 
   const updatedMessages: Message[] = [
     ...withFounderReply,

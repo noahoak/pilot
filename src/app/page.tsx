@@ -25,9 +25,18 @@ export default async function Home() {
     .limit(1)
     .maybeSingle();
 
+  const { data: history } = await supabase
+    .from("pitches")
+    .select("id, business_description, verdicts, created_at")
+    .eq("user_id", user.id)
+    .eq("status", "finished")
+    .order("created_at", { ascending: false })
+    .limit(10);
+
   return (
     <PitchApp
       email={user.email ?? ""}
+      firstName={typeof user.user_metadata?.first_name === "string" ? user.user_metadata.first_name : ""}
       initialPitch={
         pitch
           ? {
@@ -39,6 +48,12 @@ export default async function Home() {
             }
           : null
       }
+      history={(history ?? []).map((p) => ({
+        id: p.id,
+        businessDescription: p.business_description,
+        verdicts: p.verdicts ?? [],
+        createdAt: p.created_at,
+      }))}
     />
   );
 }

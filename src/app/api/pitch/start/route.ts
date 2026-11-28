@@ -22,7 +22,12 @@ export async function POST(request: Request) {
   }
 
   const opener = PERSONAS[0];
-  const openingText = await respondAsPersona(opener, businessDescription, []);
+  let openingText: string;
+  try {
+    openingText = await respondAsPersona(opener, businessDescription, []);
+  } catch {
+    return NextResponse.json({ error: "The investor panel couldn't respond — try again." }, { status: 502 });
+  }
   const messages: Message[] = [{ speaker: opener.id, text: openingText, at: new Date().toISOString() }];
 
   const { data, error } = await supabase
