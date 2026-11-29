@@ -2,10 +2,17 @@ import { GoogleGenAI } from "@google/genai";
 import { Persona } from "./personas";
 import { Message, Verdict } from "./types";
 
-const MODEL_CASCADE = ["gemini-pro-latest", "gemini-flash-latest", "gemini-flash-lite-latest"];
+// Flash-lite first: on the free tier, gemini-pro-latest reliably hits its
+// daily quota before anything else, so trying it first just adds a slow,
+// guaranteed-to-fail hop in front of the model that actually responds.
+// Quality-first order is restored automatically once the key has quota
+// (e.g. on a paid plan) since that's when pro actually succeeds and the
+// cascade never reaches past it.
+const MODEL_CASCADE = ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-pro-latest"];
 // A slow or overloaded model should fail over to the next one quickly rather
-// than hang — Gemini rejects timeouts under 10s, so 15s is the floor here.
-const TIMEOUT_MS = 15_000;
+// than hang — Gemini rejects timeouts under 10s, so this stays just above
+// that floor instead of the more conservative 15s used elsewhere.
+const TIMEOUT_MS = 11_000;
 
 function transcript(history: Message[]): string {
   return history.map((m) => `${m.speaker === "founder" ? "Founder" : m.speaker}: ${m.text}`).join("\n");

@@ -216,21 +216,22 @@ export default function PitchApp({ email, firstName, initialPitch, history }: Pr
     }
   }
 
-  const greeting = firstName ? `Hey ${firstName}` : email;
+  const greeting = firstName ? `Hey ${firstName}` : "Hey there";
 
   return (
     <main className="flex-1 bg-slate-50">
       <div className="mx-auto max-w-3xl px-6 py-16">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">Pilot</h1>
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Pilot</p>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">{greeting}</h1>
             <p className="mt-2 text-slate-600">
               Pitch your idea to a panel of AI investors. They&apos;ll grill you back and forth, then give you a
               real verdict.
             </p>
           </div>
           <form action="/auth/signout" method="post" className="shrink-0 pt-1 text-right">
-            <p className="mb-1 text-xs text-slate-400">{greeting}</p>
+            <p className="mb-1 text-xs text-slate-400">{email}</p>
             <button
               type="submit"
               className="flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-800"
@@ -260,7 +261,7 @@ export default function PitchApp({ email, firstName, initialPitch, history }: Pr
               <textarea
                 value={businessDescription}
                 onChange={(e) => setBusinessDescription(e.target.value)}
-                placeholder="e.g. a subscription box that sends local-made hot sauce every month"
+                placeholder="Paste your pitch here"
                 rows={4}
                 className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm text-black placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900"
               />
